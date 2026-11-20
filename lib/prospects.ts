@@ -54,6 +54,12 @@ export interface Prospect {
     status: ProspectStatus;
     notes: string | null;
     contacted_at: string | null;
+    // Demo site (supabase/prospects-demo.sql)
+    demo_slug?: string | null;
+    demo?: import("@/lib/demo").DemoContent | null;
+    demo_created_at?: string | null;
+    demo_views?: number;
+    demo_last_view_at?: string | null;
 }
 
 /** A business as it comes out of a search or an import, before scoring. */
@@ -263,4 +269,4 @@ export function toRow(p: ProspectInput) {
 }
 
 export const DEFAULT_WA_TEMPLATE =
-    "Buongiorno, sono Alessio, sviluppatore web di Roma. Ho visto che {nome} ha ottime recensioni su Google ma non ha ancora un sito. Le ho preparato un'idea di come potrebbe essere: le va se gliela mando?";
+    "Buongiorno, sono Alessio, sviluppatore web di Roma. Ho visto che {nome} ha ottime recensioni su Google ma non ha ancora un sito, così gliene ho preparato un'anteprima gratuita: {link}\n\nSe le piace possiamo metterlo online in pochi giorni. Mi dica lei!";

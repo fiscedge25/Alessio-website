@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.11.0",
     "@hookform/resolvers": "^5.2.2",
     "@supabase/supabase-js": "^2.110.7",
     "@tsparticles/react": "^3.0.0",

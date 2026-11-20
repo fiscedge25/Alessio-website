@@ -6,6 +6,8 @@ import { currentSessionId } from "@/lib/admin-auth";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { searchPlaces } from "@/lib/places";
 import { PROSPECT_STATUSES, toRow, type ProspectInput, type ProspectStatus } from "@/lib/prospects";
+import { slugify, type DemoContent } from "@/lib/demo";
+import { generateDemoContent } from "@/lib/demo-ai";
 
 const PATH = "/en/login/prospects";
 /** Keeps one run well inside the function timeout (each query = up to 3 API calls). */
@@ -149,5 +151,63 @@ export async function deleteProspects(ids: string[]): Promise<{ ok: boolean }> {
     if (!ids.length) return { ok: false };
     const { error } = await supabase.from("prospects").delete().in("id", ids.slice(0, 1000));
     revalidatePath(PATH);
+    return { ok: !error };
+}
+
+// ─── Demo sites ─────────────────────────────────────────────────────────────
+
+async function uniqueSlug(supabase: Supa, base: string, ownId: string) {
+    const root = base || "demo";
+    for (let i = 1; i < 50; i++) {
+        const slug = i === 1 ? root : `${root}-${i}`;
+        const { data } = await supabase.from("prospects").select("id").eq("demo_slug", slug).maybeSingle();
+        if (!data || data.id === ownId) return slug;
+    }
+    return `${root}-${Date.now().toString(36)}`;
+}
+
+export interface DemoResult {
+    ok: boolean;
+    slug?: string;
+    demo?: DemoContent;
+    created_at?: string;
+    warning?: string;
+    error?: string;
+}
+
+/** Creates (or rewrites) the demo copy for a prospect; the slug never changes once set. */
+export async function createDemo(id: string): Promise<DemoResult> {
+    const supabase = await guard();
+    const { data: p, error } = await supabase
+        .from("prospects")
+        .select("id, name, category, zone, address, rating, reviews, demo_slug")
+        .eq("id", id)
+        .maybeSingle();
+    if (error) return { ok: false, error: `${error.message}. Hai eseguito supabase/prospects-demo.sql?` };
+    if (!p) return { ok: false, error: "Prospect non trovato" };
+
+    const { content, error: aiError } = await generateDemoContent(p);
+    const slug = p.demo_slug ?? (await uniqueSlug(supabase, slugify(`${p.name} ${p.zone ?? ""}`), p.id));
+    const created_at = new Date().toISOString();
+    const { error: upErr } = await supabase
+        .from("prospects")
+        .update({ demo: content, demo_slug: slug, demo_created_at: created_at, updated_at: created_at })
+        .eq("id", id);
+    if (upErr) return { ok: false, error: upErr.message };
+    return {
+        ok: true,
+        slug,
+        demo: content,
+        created_at,
+        warning: aiError ? `AI non disponibile (${aiError}): usato il testo standard.` : !content.ai ? "Testo standard (ANTHROPIC_API_KEY non impostata)." : undefined,
+    };
+}
+
+export async function deleteDemo(id: string): Promise<{ ok: boolean }> {
+    const supabase = await guard();
+    const { error } = await supabase
+        .from("prospects")
+        .update({ demo: null, demo_slug: null, demo_created_at: null, demo_views: 0, demo_last_view_at: null })
+        .eq("id", id);
     return { ok: !error };
 }

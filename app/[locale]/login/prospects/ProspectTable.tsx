@@ -3,7 +3,8 @@
 // Filterable list of prospects: call / WhatsApp / Maps, pipeline status,
 // notes, bulk actions and CSV export of what the filters show.
 import { useMemo, useState, useTransition } from "react";
-import { Download, ExternalLink, MapPin, MessageCircle, Phone, Star, Trash2 } from "lucide-react";
+import { Copy, Download, Eye, ExternalLink, Globe, Loader2, MapPin, MessageCircle, Phone, RefreshCw, Star, Trash2 } from "lucide-react";
+import { demoPath } from "@/lib/demo";
 import {
     DEFAULT_WA_TEMPLATE,
     PROSPECT_STATUSES,
@@ -17,10 +18,11 @@ import {
     type ProspectStatus,
     type SiteKind,
 } from "@/lib/prospects";
-import { deleteProspects, setProspectNotes, setProspectStatus } from "./actions";
+import { createDemo, deleteDemo, deleteProspects, setProspectNotes, setProspectStatus } from "./actions";
 
 type SiteFilter = "nosite" | "none" | "social" | "site" | "all";
-type Sort = "score" | "reviews" | "rating" | "recent" | "name";
+type Sort = "score" | "reviews" | "rating" | "recent" | "name" | "views";
+type DemoFilter = "" | "with" | "without" | "viewed";
 
 const SITE_COLOR: Record<SiteKind, string> = { none: "#1d8127", social: "#d97706", site: "#86868b" };
 const STEP = 100;
@@ -58,6 +60,9 @@ export default function ProspectTable({ initial }: { initial: Prospect[] }) {
     const [selected, setSelected] = useState<Set<string>>(new Set());
     const [open, setOpen] = useState<string | null>(null);
     const [template, setTemplate] = useState<string | null>(null);
+    const [demoFilter, setDemoFilter] = useState<DemoFilter>("");
+    const [busy, setBusy] = useState<Set<string>>(new Set());
+    const [flash, setFlash] = useState<string | null>(null);
     const [, start] = useTransition();
 
     const categories = useMemo(() => [...new Set(rows.map((r) => r.category).filter(Boolean) as string[])].sort(), [rows]);
@@ -75,6 +80,9 @@ export default function ProspectTable({ initial }: { initial: Prospect[] }) {
             if (phoneOnly && !r.phone) return false;
             if (mobileOnly && !isMobile(r.phone)) return false;
             if (hideClosed && isClosed(r.business_status)) return false;
+            if (demoFilter === "with" && !r.demo_slug) return false;
+            if (demoFilter === "without" && r.demo_slug) return false;
+            if (demoFilter === "viewed" && !(r.demo_views ?? 0)) return false;
             if (needle && ![r.name, r.address, r.category, r.phone, r.notes].some((v) => v?.toLowerCase().includes(needle))) return false;
             return true;
         });
@@ -84,9 +92,10 @@ export default function ProspectTable({ initial }: { initial: Prospect[] }) {
             rating: (a, b) => (b.rating ?? 0) - (a.rating ?? 0) || b.reviews - a.reviews,
             recent: (a, b) => b.created_at.localeCompare(a.created_at),
             name: (a, b) => a.name.localeCompare(b.name, "it"),
+            views: (a, b) => (b.demo_views ?? 0) - (a.demo_views ?? 0) || (b.demo_last_view_at ?? "").localeCompare(a.demo_last_view_at ?? ""),
         };
         return list.sort(by[sort]);
-    }, [rows, q, site, minReviews, minRating, category, zone, status, phoneOnly, mobileOnly, hideClosed, sort]);
+    }, [rows, q, site, minReviews, minRating, category, zone, status, phoneOnly, mobileOnly, hideClosed, demoFilter, sort]);
 
     const counts = useMemo(
         () => Object.fromEntries(PROSPECT_STATUSES.map((s) => [s, rows.filter((r) => r.status === s).length])) as Record<ProspectStatus, number>,
@@ -117,18 +126,94 @@ export default function ProspectTable({ initial }: { initial: Prospect[] }) {
         });
     }
 
-    function waLink(p: Prospect) {
-        const text = (template ?? readTemplate()).replaceAll("{nome}", p.name).replaceAll("{zona}", p.zone ?? "").replaceAll("{categoria}", p.category ?? "");
+    const demoUrl = (slug: string) => `${window.location.origin}${demoPath(slug)}`;
+
+    function waLink(p: Prospect, slug?: string | null) {
+        const link = slug ? demoUrl(slug) : "";
+        const text = (template ?? readTemplate())
+            .replaceAll("{nome}", p.name)
+            .replaceAll("{zona}", p.zone ?? "")
+            .replaceAll("{categoria}", p.category ?? "")
+            .replaceAll("{link}", link);
         return `https://wa.me/${waNumber(p.phone!)}?text=${encodeURIComponent(text)}`;
     }
 
+    /** Generates (or regenerates) the demo; returns its slug, or null on failure. */
+    async function makeDemo(id: string): Promise<string | null> {
+        setBusy((b) => new Set(b).add(id));
+        try {
+            const r = await createDemo(id);
+            if (!r.ok || !r.slug) {
+                setFlash(`Demo non creata: ${r.error ?? "errore"}`);
+                return null;
+            }
+            patch([id], { demo_slug: r.slug, demo: r.demo, demo_created_at: r.created_at });
+            if (r.warning) setFlash(r.warning);
+            return r.slug;
+        } catch (e) {
+            setFlash(`Demo non creata: ${(e as Error).message}`);
+            return null;
+        } finally {
+            setBusy((b) => {
+                const n = new Set(b);
+                n.delete(id);
+                return n;
+            });
+        }
+    }
+
+    async function makeDemos(ids: string[]) {
+        const todo = rows.filter((r) => ids.includes(r.id) && !r.demo_slug).map((r) => r.id);
+        if (!todo.length) return setFlash("Tutti i selezionati hanno già una demo.");
+        let done = 0;
+        let i = 0;
+        const worker = async () => {
+            while (i < todo.length) {
+                const id = todo[i++];
+                if (await makeDemo(id)) done++;
+                setFlash(`Demo create: ${done}/${todo.length}…`);
+            }
+        };
+        await Promise.all([worker(), worker(), worker()]);
+        setFlash(`Demo create: ${done}/${todo.length}.`);
+    }
+
+    async function removeDemo(id: string) {
+        patch([id], { demo_slug: null, demo: null, demo_created_at: null, demo_views: 0, demo_last_view_at: null });
+        await deleteDemo(id);
+    }
+
+    async function copyDemo(slug: string) {
+        try {
+            await navigator.clipboard.writeText(demoUrl(slug));
+            setFlash("Link della demo copiato.");
+        } catch {
+            setFlash(demoUrl(slug));
+        }
+    }
+
+    async function whatsApp(p: Prospect) {
+        const needsLink = (template ?? readTemplate()).includes("{link}");
+        if (!needsLink || p.demo_slug) {
+            window.open(waLink(p, p.demo_slug), "_blank", "noopener");
+        } else {
+            // Open the tab now (popup blockers allow it only inside the click), fill it once the demo exists.
+            const w = window.open("about:blank", "_blank");
+            const slug = await makeDemo(p.id);
+            if (slug && w) w.location.href = waLink(p, slug);
+            else w?.close();
+            if (!slug) return;
+        }
+        if (p.status === "new") changeStatus([p.id], "contacted");
+    }
+
     function exportCsv() {
-        const cols: (keyof Prospect)[] = ["name", "category", "zone", "address", "phone", "website", "site_kind", "rating", "reviews", "score", "status", "notes", "maps_url"];
+        const cols: (keyof Prospect)[] = ["name", "category", "zone", "address", "phone", "website", "site_kind", "rating", "reviews", "score", "status", "notes", "maps_url", "demo_slug", "demo_views"];
         const esc = (v: unknown) => {
             const s = Array.isArray(v) ? v.join(" ") : v == null ? "" : String(v);
             return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
         };
-        const csv = [cols.join(","), ...filtered.map((r) => cols.map((c) => esc(r[c])).join(","))].join("\n");
+        const csv = [cols.join(","), ...filtered.map((r) => cols.map((c) => esc(c === "demo_slug" && r.demo_slug ? demoUrl(r.demo_slug) : r[c])).join(","))].join("\n");
         const url = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
         const a = Object.assign(document.createElement("a"), { href: url, download: `prospect-${new Date().toISOString().slice(0, 10)}.csv` });
         a.click();
@@ -209,6 +294,16 @@ export default function ProspectTable({ initial }: { initial: Prospect[] }) {
                         <option value="rating">Rating</option>
                         <option value="recent">Più recenti</option>
                         <option value="name">Nome</option>
+                        <option value="views">Visite alla demo</option>
+                    </select>
+                </label>
+                <label>
+                    <span className={label}>Demo</span>
+                    <select className="field mt-1.5" value={demoFilter} onChange={(e) => setDemoFilter(e.target.value as DemoFilter)}>
+                        <option value="">Tutte</option>
+                        <option value="with">Con demo</option>
+                        <option value="without">Senza demo</option>
+                        <option value="viewed">Demo visitata 👀</option>
                     </select>
                 </label>
                 <div className="flex flex-col justify-end gap-1.5 text-sm text-[color:var(--ink-2)]">
@@ -235,6 +330,9 @@ export default function ProspectTable({ initial }: { initial: Prospect[] }) {
                                 {PROSPECT_STATUS_LABEL[s]}
                             </button>
                         ))}
+                        <button className="tag" onClick={() => makeDemos(sel)} disabled={busy.size > 0}>
+                            <Globe size={13} className="mr-1" /> Crea demo
+                        </button>
                         <button className="tag text-red-500" onClick={() => remove(sel)}>
                             <Trash2 size={13} className="mr-1" /> Elimina
                         </button>
@@ -254,9 +352,18 @@ export default function ProspectTable({ initial }: { initial: Prospect[] }) {
                 </button>
             </div>
 
+            {flash && (
+                <p className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-[color:var(--line)] bg-[color:var(--paper)] px-4 py-2 text-sm text-[color:var(--ink-2)]">
+                    <span className="break-all">{flash}</span>
+                    <button className="text-[color:var(--muted)] hover:text-[color:var(--ink)]" onClick={() => setFlash(null)} aria-label="Chiudi">
+                        ×
+                    </button>
+                </p>
+            )}
+
             {template !== null && (
                 <div className="card mt-3 p-4">
-                    <p className={label}>Testo precompilato · usa {"{nome}"}, {"{zona}"}, {"{categoria}"}</p>
+                    <p className={label}>Testo precompilato · usa {"{nome}"}, {"{zona}"}, {"{categoria}"}, {"{link}"} (link alla demo, creata al volo se manca)</p>
                     <textarea
                         className="field mt-2 min-h-24"
                         value={template}
@@ -295,7 +402,7 @@ export default function ProspectTable({ initial }: { initial: Prospect[] }) {
                                     }
                                 />
                             </th>
-                            {["Attività", "Recensioni", "Sito", "Contatti", "Stato", "Score"].map((h) => (
+                            {["Attività", "Recensioni", "Sito", "Contatti", "Demo", "Stato", "Score"].map((h) => (
                                 <th key={h} className={`p-3 ${label} font-normal`}>
                                     {h}
                                 </th>
@@ -305,7 +412,7 @@ export default function ProspectTable({ initial }: { initial: Prospect[] }) {
                     <tbody>
                         {visible.length === 0 && (
                             <tr>
-                                <td colSpan={7} className="p-6 text-[color:var(--muted)]">
+                                <td colSpan={8} className="p-6 text-[color:var(--muted)]">
                                     {rows.length ? "Nessun risultato con questi filtri." : "Ancora nessun prospect: lancia una ricerca qui sopra."}
                                 </td>
                             </tr>
@@ -332,10 +439,11 @@ export default function ProspectTable({ initial }: { initial: Prospect[] }) {
                                         await setProspectNotes(p.id, notes);
                                     });
                                 }}
-                                onWhatsApp={() => {
-                                    window.open(waLink(p), "_blank", "noopener");
-                                    if (p.status === "new") changeStatus([p.id], "contacted");
-                                }}
+                                onWhatsApp={() => whatsApp(p)}
+                                demoBusy={busy.has(p.id)}
+                                onDemo={() => makeDemo(p.id)}
+                                onDemoDelete={() => removeDemo(p.id)}
+                                onDemoCopy={() => p.demo_slug && copyDemo(p.demo_slug)}
                             />
                         ))}
                     </tbody>
@@ -359,6 +467,10 @@ function Row({
     onStatus,
     onNotes,
     onWhatsApp,
+    demoBusy,
+    onDemo,
+    onDemoDelete,
+    onDemoCopy,
 }: {
     p: Prospect;
     checked: boolean;
@@ -368,6 +480,10 @@ function Row({
     onStatus: (s: ProspectStatus) => void;
     onNotes: (notes: string) => void;
     onWhatsApp: () => void;
+    demoBusy: boolean;
+    onDemo: () => void;
+    onDemoDelete: () => void;
+    onDemoCopy: () => void;
 }) {
     const [draft, setDraft] = useState(p.notes ?? "");
     const closed = isClosed(p.business_status);
@@ -429,6 +545,33 @@ function Row({
                     {p.phone && <span className="mt-1 block whitespace-nowrap text-xs text-[color:var(--muted)]">{p.phone}</span>}
                 </td>
                 <td className="p-3">
+                    {demoBusy ? (
+                        <span className="inline-flex items-center gap-1.5 text-xs text-[color:var(--muted)]">
+                            <Loader2 size={13} className="animate-spin" /> Creo…
+                        </span>
+                    ) : p.demo_slug ? (
+                        <div className="flex items-center gap-1.5">
+                            <a href={demoPath(p.demo_slug)} target="_blank" rel="noopener noreferrer" className="tag" title="Apri la demo">
+                                <ExternalLink size={13} />
+                            </a>
+                            <button className="tag" title="Copia link" onClick={onDemoCopy}>
+                                <Copy size={13} />
+                            </button>
+                            <span
+                                className="inline-flex items-center gap-1 text-xs"
+                                title={p.demo_last_view_at ? `Ultima visita ${new Date(p.demo_last_view_at).toLocaleString("it-IT")}` : "Nessuna visita"}
+                                style={{ color: p.demo_views ? "#1d8127" : "var(--muted)" }}
+                            >
+                                <Eye size={13} /> {p.demo_views ?? 0}
+                            </span>
+                        </div>
+                    ) : (
+                        <button className="tag" onClick={onDemo}>
+                            <Globe size={13} className="mr-1" /> Crea
+                        </button>
+                    )}
+                </td>
+                <td className="p-3">
                     <select
                         className="rounded-lg border border-[color:var(--line)] bg-transparent px-2 py-1 text-xs"
                         style={{ color: PROSPECT_STATUS_COLOR[p.status] }}
@@ -447,7 +590,7 @@ function Row({
             {open && (
                 <tr className="border-b border-[color:var(--line)] bg-[color:var(--surface)]">
                     <td />
-                    <td colSpan={6} className="p-3">
+                    <td colSpan={7} className="p-3">
                         <div className="grid gap-3 md:grid-cols-[1fr_auto]">
                             <textarea
                                 className="field min-h-20 text-sm"
@@ -461,6 +604,23 @@ function Row({
                                 {p.query && <p>Ricerca: {p.query}</p>}
                                 {p.emails?.length ? <p>Email: {p.emails.join(", ")}</p> : null}
                                 {p.contacted_at && <p>Contattato: {new Date(p.contacted_at).toLocaleDateString("it-IT")}</p>}
+                                {p.demo_slug && (
+                                    <div className="space-y-1 pt-1">
+                                        <p>
+                                            Demo {p.demo?.ai ? "scritta con AI" : "con testo standard"}
+                                            {p.demo_created_at && ` · ${new Date(p.demo_created_at).toLocaleDateString("it-IT")}`}
+                                            {` · ${p.demo_views ?? 0} visite`}
+                                        </p>
+                                        <div className="flex gap-1.5">
+                                            <button className="tag" onClick={onDemo} disabled={demoBusy}>
+                                                <RefreshCw size={12} className="mr-1" /> Rigenera testi
+                                            </button>
+                                            <button className="tag text-red-500" onClick={onDemoDelete}>
+                                                <Trash2 size={12} className="mr-1" /> Elimina demo
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
                                 {p.maps_url && (
                                     <a href={p.maps_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 link-blue">
                                         Apri su Maps <ExternalLink size={11} />
