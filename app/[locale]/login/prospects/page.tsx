@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { currentSessionId } from "@/lib/admin-auth";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { placesConfigured } from "@/lib/places";
+import { sitePrice } from "@/lib/site-sale";
 import type { Prospect } from "@/lib/prospects";
 import { AdminShell } from "../ui";
 import SearchPanel from "./SearchPanel";
@@ -51,7 +52,7 @@ export default async function ProspectsPage() {
             ) : (
                 <div className="space-y-6">
                     <SearchPanel placesReady={placesConfigured()} />
-                    <ProspectTable initial={prospects} />
+                    <ProspectTable initial={prospects} defaultPrice={sitePrice({})} />
                 </div>
             )}
         </AdminShell>

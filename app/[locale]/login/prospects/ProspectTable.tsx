@@ -18,6 +18,7 @@ import {
     type ProspectStatus,
     type SiteKind,
 } from "@/lib/prospects";
+import SalePanel from "./SalePanel";
 import { createDemo, deleteDemo, deleteProspects, setProspectNotes, setProspectStatus } from "./actions";
 
 type SiteFilter = "nosite" | "none" | "social" | "site" | "all";
@@ -36,7 +37,7 @@ function readTemplate() {
     }
 }
 
-export default function ProspectTable({ initial }: { initial: Prospect[] }) {
+export default function ProspectTable({ initial, defaultPrice }: { initial: Prospect[]; defaultPrice: number }) {
     // Re-sync when the server sends fresh rows (after a search or import).
     const [source, setSource] = useState(initial);
     const [rows, setRows] = useState(initial);
@@ -444,6 +445,8 @@ export default function ProspectTable({ initial }: { initial: Prospect[] }) {
                                 onDemo={() => makeDemo(p.id)}
                                 onDemoDelete={() => removeDemo(p.id)}
                                 onDemoCopy={() => p.demo_slug && copyDemo(p.demo_slug)}
+                                defaultPrice={defaultPrice}
+                                onPatch={(change) => patch([p.id], change)}
                             />
                         ))}
                     </tbody>
@@ -471,6 +474,8 @@ function Row({
     onDemo,
     onDemoDelete,
     onDemoCopy,
+    defaultPrice,
+    onPatch,
 }: {
     p: Prospect;
     checked: boolean;
@@ -484,6 +489,8 @@ function Row({
     onDemo: () => void;
     onDemoDelete: () => void;
     onDemoCopy: () => void;
+    defaultPrice: number;
+    onPatch: (change: Partial<Prospect>) => void;
 }) {
     const [draft, setDraft] = useState(p.notes ?? "");
     const closed = isClosed(p.business_status);
@@ -500,6 +507,7 @@ function Row({
                     <p className="mt-0.5 text-xs text-[color:var(--muted)]">
                         {[p.category, p.zone].filter(Boolean).join(" · ")}
                         {closed && <span className="text-red-500"> · chiuso</span>}
+                        {p.paid_at && <span style={{ color: "#1d8127" }}> · venduto{p.domain_status === "active" ? ` · ${p.domain}` : ""}</span>}
                     </p>
                     <p className="mt-0.5 line-clamp-1 text-xs text-[color:var(--muted)]">{p.address}</p>
                     {p.notes && !open && <p className="mt-1 line-clamp-1 text-xs text-[color:var(--ink-2)]">📝 {p.notes}</p>}
@@ -591,7 +599,7 @@ function Row({
                 <tr className="border-b border-[color:var(--line)] bg-[color:var(--surface)]">
                     <td />
                     <td colSpan={7} className="p-3">
-                        <div className="grid gap-3 md:grid-cols-[1fr_auto]">
+                        <div className="grid gap-3 md:grid-cols-[1fr_auto_minmax(280px,360px)]">
                             <textarea
                                 className="field min-h-20 text-sm"
                                 placeholder="Note: com'è andata la chiamata, quando richiamare, cosa gli serve…"
@@ -627,6 +635,11 @@ function Row({
                                     </a>
                                 )}
                             </div>
+                            {p.demo_slug ? (
+                                <SalePanel p={p} defaultPrice={defaultPrice} onPatch={onPatch} />
+                            ) : (
+                                <p className="text-xs text-[color:var(--muted)]">Crea la demo per poterla vendere.</p>
+                            )}
                         </div>
                     </td>
                 </tr>

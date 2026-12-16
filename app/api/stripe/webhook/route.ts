@@ -2,9 +2,10 @@ import { NextResponse } from "next/server";
 import { getStripe } from "@/lib/stripe";
 import { fulfillGiftSession } from "@/lib/gift-store";
 import { fulfillQuoteSession } from "@/lib/quote-store";
+import { fulfillSiteSession } from "@/lib/site-sale";
 
 /**
- * Stripe → checkout.session.completed, for gifts and quote deposits. The
+ * Stripe → checkout.session.completed, for gifts, quote deposits and sold demo sites. The
  * success pages already fulfil when the buyer lands on them; this covers the
  * ones who close the tab before the redirect. Configure in Stripe → Developers → Webhooks with the
  * URL https://<site>/api/stripe/webhook and put its signing secret in
@@ -31,7 +32,10 @@ export async function POST(request: Request) {
         event.type === "checkout.session.async_payment_succeeded"
     ) {
         const session = event.data.object;
-        if (session.metadata?.kind === "quote") {
+        if (session.metadata?.kind === "site") {
+            const sale = await fulfillSiteSession(session);
+            if (!sale.ok) console.warn("[stripe-webhook] no site sale fulfilled for", session.id);
+        } else if (session.metadata?.kind === "quote") {
             const quote = await fulfillQuoteSession(session);
             if (!quote) console.warn("[stripe-webhook] no quote fulfilled for", session.id);
         } else {

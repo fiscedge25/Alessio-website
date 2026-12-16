@@ -60,7 +60,25 @@ export interface Prospect {
     demo_created_at?: string | null;
     demo_views?: number;
     demo_last_view_at?: string | null;
+    // Sale (supabase/prospects-sale.sql)
+    price_cents?: number | null;
+    paid_at?: string | null;
+    amount_paid?: number | null;
+    customer_name?: string | null;
+    customer_email?: string | null;
+    customer_phone?: string | null;
+    domain?: string | null;
+    domain_mode?: "own" | "buy" | null;
+    domain_status?: "to_buy" | "dns" | "active" | "error" | null;
+    domain_note?: string | null;
 }
+
+export const DOMAIN_STATUS_LABEL: Record<NonNullable<Prospect["domain_status"]>, string> = {
+    to_buy: "Da comprare",
+    dns: "In attesa DNS",
+    active: "Online",
+    error: "Errore",
+};
 
 /** A business as it comes out of a search or an import, before scoring. */
 export interface ProspectInput {

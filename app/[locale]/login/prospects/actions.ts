@@ -8,6 +8,8 @@ import { searchPlaces } from "@/lib/places";
 import { PROSPECT_STATUSES, toRow, type ProspectInput, type ProspectStatus } from "@/lib/prospects";
 import { slugify, type DemoContent } from "@/lib/demo";
 import { generateDemoContent } from "@/lib/demo-ai";
+import { connectDomain } from "@/lib/site-sale";
+import { buyDomain, detachDomain, dnsStatus, domainAvailable, domainPrice, normalizeDomain, vercelConfigured, verifyDomain } from "@/lib/vercel-domains";
 
 const PATH = "/en/login/prospects";
 /** Keeps one run well inside the function timeout (each query = up to 3 API calls). */
@@ -209,5 +211,92 @@ export async function deleteDemo(id: string): Promise<{ ok: boolean }> {
         .from("prospects")
         .update({ demo: null, demo_slug: null, demo_created_at: null, demo_views: 0, demo_last_view_at: null })
         .eq("id", id);
+    return { ok: !error };
+}
+
+// ─── Sale: price and domain ─────────────────────────────────────────────────
+
+export async function setPrice(id: string, euros: string): Promise<{ ok: boolean; price_cents?: number | null }> {
+    const supabase = await guard();
+    const v = euros.trim().replace(",", ".");
+    const price_cents = v === "" ? null : Math.round(Number(v) * 100);
+    if (price_cents !== null && (!Number.isFinite(price_cents) || price_cents < 100)) return { ok: false };
+    const { error } = await supabase.from("prospects").update({ price_cents }).eq("id", id);
+    return { ok: !error, price_cents };
+}
+
+type DomainPatch = { domain?: string | null; domain_mode?: "own" | "buy" | null; domain_status?: string | null; domain_note?: string | null };
+
+async function domainRow(supabase: Supa, id: string) {
+    const { data } = await supabase.from("prospects").select("domain, domain_mode, domain_status, domain_note").eq("id", id).maybeSingle<DomainPatch>();
+    return data;
+}
+
+/** Step 1 of buying: is it free, and what does it cost (USD, 1 year)? */
+export async function domainQuote(id: string): Promise<{ ok: boolean; available?: boolean; purchase?: number; renewal?: number; error?: string }> {
+    const supabase = await guard();
+    const row = await domainRow(supabase, id);
+    if (!row?.domain) return { ok: false, error: "Nessun dominio" };
+    if (!vercelConfigured()) return { ok: false, error: "VERCEL_API_TOKEN / VERCEL_PROJECT_ID mancanti" };
+    const [avail, price] = await Promise.all([domainAvailable(row.domain), domainPrice(row.domain)]);
+    if (!avail.ok) return { ok: false, error: avail.error };
+    if (!price.ok) return { ok: false, error: price.error };
+    return { ok: true, available: avail.data.available, purchase: price.data.purchase, renewal: price.data.renewal };
+}
+
+/** Step 2 of buying: registers at exactly the quoted price, then attaches it to the project. */
+export async function domainBuy(id: string, expectedPrice: number): Promise<{ ok: boolean; patch?: DomainPatch; error?: string }> {
+    const supabase = await guard();
+    const row = await domainRow(supabase, id);
+    if (!row?.domain) return { ok: false, error: "Nessun dominio" };
+    const bought = await buyDomain(row.domain, expectedPrice);
+    if (!bought.ok) {
+        const msg = bought.error.slice(0, 300);
+        await supabase.from("prospects").update({ domain_note: `Acquisto fallito: ${msg}` }).eq("id", id);
+        return { ok: false, error: msg };
+    }
+    await connectDomain(id, row.domain);
+    return { ok: true, patch: (await domainRow(supabase, id)) ?? undefined };
+}
+
+/** Sets (or changes) the client's own domain and adds it to the project. */
+export async function domainSet(id: string, input: string, mode: "own" | "buy"): Promise<{ ok: boolean; patch?: DomainPatch; error?: string }> {
+    const supabase = await guard();
+    const domain = normalizeDomain(input);
+    if (!domain) return { ok: false, error: "Dominio non valido" };
+    const prev = await domainRow(supabase, id);
+    if (prev?.domain && prev.domain !== domain && vercelConfigured()) await detachDomain(prev.domain);
+    const { error } = await supabase
+        .from("prospects")
+        .update({ domain, domain_mode: mode, domain_status: mode === "buy" ? "to_buy" : "dns", domain_note: null })
+        .eq("id", id);
+    if (error) return { ok: false, error: error.message.includes("unique") ? "Dominio già usato da un altro prospect" : error.message };
+    if (mode === "own") await connectDomain(id, domain);
+    return { ok: true, patch: (await domainRow(supabase, id)) ?? undefined };
+}
+
+/** Re-checks DNS and verification; flips to "active" once the domain serves the site. */
+export async function domainRefresh(id: string): Promise<{ ok: boolean; patch?: DomainPatch; records?: { ip: string; cname: string }; error?: string }> {
+    const supabase = await guard();
+    const row = await domainRow(supabase, id);
+    if (!row?.domain) return { ok: false, error: "Nessun dominio" };
+    if (row.domain_status === "to_buy") return { ok: true, patch: row };
+    if (!vercelConfigured()) return { ok: false, error: "Vercel API non configurata" };
+    const [verified, dns] = await Promise.all([verifyDomain(row.domain), dnsStatus(row.domain)]);
+    if (!dns.ok) return { ok: false, error: dns.error };
+    const active = !dns.data.misconfigured && (!verified.ok || verified.data.verified);
+    const patch: DomainPatch = {
+        domain_status: active ? "active" : "dns",
+        domain_note: active ? null : `DNS da impostare: A @ → ${dns.data.ip} · CNAME www → ${dns.data.cname}`,
+    };
+    await supabase.from("prospects").update(patch).eq("id", id);
+    return { ok: true, patch: { ...row, ...patch }, records: { ip: dns.data.ip, cname: dns.data.cname } };
+}
+
+export async function domainRemove(id: string): Promise<{ ok: boolean }> {
+    const supabase = await guard();
+    const row = await domainRow(supabase, id);
+    if (row?.domain && vercelConfigured()) await detachDomain(row.domain);
+    const { error } = await supabase.from("prospects").update({ domain: null, domain_mode: null, domain_status: null, domain_note: null }).eq("id", id);
     return { ok: !error };
 }

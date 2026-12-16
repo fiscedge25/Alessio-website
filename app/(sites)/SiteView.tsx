@@ -1,7 +1,5 @@
-import type { Metadata } from "next";
-import { cache } from "react";
-import { notFound } from "next/navigation";
-import { cookies, headers } from "next/headers";
+// The one-page site shown for a prospect: as a demo (/demo/<slug>, with the
+// "Anteprima" banner), after payment, and on the client's own domain.
 import {
     Bed,
     Brush,
@@ -35,13 +33,10 @@ import {
     Zap,
     type LucideIcon,
 } from "lucide-react";
-import { getSupabaseAdmin } from "@/lib/supabase";
-import { ADMIN_COOKIE } from "@/lib/admin-auth";
 import { site } from "@/lib/site";
+import { eur } from "@/lib/quotes";
 import { capitalize, templateContent, tradeFor, type DemoContent, type TradeIcon } from "@/lib/demo";
 import { isMobile, waNumber, type Prospect } from "@/lib/prospects";
-
-export const dynamic = "force-dynamic";
 
 const ICONS: Record<TradeIcon, LucideIcon> = {
     wrench: Wrench,
@@ -71,54 +66,23 @@ const ICONS: Record<TradeIcon, LucideIcon> = {
     bed: Bed,
 };
 
-type DemoProspect = Pick<
+export type SiteProspect = Pick<
     Prospect,
     "name" | "category" | "zone" | "address" | "phone" | "rating" | "reviews" | "maps_url" | "lat" | "lng" | "demo" | "demo_slug"
 >;
 
-const load = cache(async (slug: string): Promise<DemoProspect | null> => {
-    const supabase = getSupabaseAdmin();
-    if (!supabase || !/^[a-z0-9-]{1,80}$/.test(slug)) return null;
-    const { data } = await supabase
-        .from("prospects")
-        .select("name, category, zone, address, phone, rating, reviews, maps_url, lat, lng, demo, demo_slug")
-        .eq("demo_slug", slug)
-        .maybeSingle();
-    return (data as DemoProspect) ?? null;
-});
+export const SITE_COLUMNS = "name, category, zone, address, phone, rating, reviews, maps_url, lat, lng, demo, demo_slug";
 
-type Params = Promise<{ slug: string }>;
-
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-    const p = await load((await params).slug);
-    if (!p) return { title: "Anteprima non trovata" };
-    const c = (p.demo as DemoContent | null) ?? templateContent(p);
-    return {
-        title: `${p.name}${p.zone ? ` · ${p.zone}` : ""}`,
-        description: c.intro,
-        robots: { index: false, follow: false },
-        openGraph: { title: p.name, description: c.intro, type: "website", locale: "it_IT" },
-    };
+export function siteCopy(p: SiteProspect): DemoContent {
+    return (p.demo as DemoContent | null) ?? templateContent(p);
 }
 
-const BOT = /bot|crawler|spider|preview|facebookexternalhit|whatsapp|telegram|slack|discord|skype|linkedin|embedly|vercel/i;
-
-/** Counts real visits only: no link-preview bots, no visits from the logged-in dashboard. */
-async function countView(slug: string) {
-    const [h, c] = await Promise.all([headers(), cookies()]);
-    if (c.get(ADMIN_COOKIE) || BOT.test(h.get("user-agent") ?? "")) return;
-    await getSupabaseAdmin()
-        ?.rpc("increment_demo_view", { p_slug: slug })
-        .then(({ error }) => error && console.error("[demo] view count failed:", error.message));
-}
-
-export default async function DemoPage({ params }: { params: Params }) {
-    const { slug } = await params;
-    const p = await load(slug);
-    if (!p) notFound();
-    await countView(slug);
-
-    const c = (p.demo as DemoContent | null) ?? templateContent(p);
+/**
+ * mode "demo": preview banner with the "Attiva" call to action (priceCents shown).
+ * mode "live": the client's site — no banner.
+ */
+export default function SiteView({ p, slug, mode, priceCents }: { p: SiteProspect; slug: string; mode: "demo" | "live"; priceCents?: number }) {
+    const c = siteCopy(p);
     const trade = tradeFor(p.category, p.name);
     const Icon = ICONS[trade.icon];
     const color = trade.color;
@@ -130,26 +94,32 @@ export default async function DemoPage({ params }: { params: Params }) {
     const showRating = p.rating != null && p.reviews > 0;
     const category = capitalize(p.category || trade.noun);
 
-    // Banner contact for the business owner (Alessio).
+    // Banner: buy it, or ask Alessio first.
     const ownerWa = process.env.DEMO_CONTACT_WHATSAPP?.replace(/\D/g, "");
-    const ownerLink = ownerWa
+    const askLink = ownerWa
         ? `https://wa.me/${ownerWa}?text=${encodeURIComponent(`Ciao Alessio, ho visto l'anteprima del sito di ${p.name}. Vorrei saperne di più.`)}`
         : `${site.url}/it/start?ref=demo-${slug}`;
 
     return (
         <div style={{ ["--c" as string]: color }} className="min-h-screen bg-white pb-20 md:pb-0">
-            {/* Preview banner */}
-            <div className="bg-[#111] text-white">
-                <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-2.5 text-center text-[13px] sm:flex-row sm:text-left">
-                    <p className="text-white/80">
-                        <span className="mr-2 rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-white">Anteprima</span>
-                        Sito di prova realizzato gratuitamente per {p.name}.
-                    </p>
-                    <a href={ownerLink} target="_blank" rel="noopener noreferrer" className="shrink-0 font-medium text-white underline underline-offset-4 hover:no-underline">
-                        Ti piace? Mettiamolo online →
-                    </a>
+            {mode === "demo" && (
+                <div className="bg-[#111] text-white">
+                    <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-2.5 text-center text-[13px] sm:flex-row sm:text-left">
+                        <p className="text-white/80">
+                            <span className="mr-2 rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-white">Anteprima</span>
+                            Sito di prova realizzato gratuitamente per {p.name}.
+                        </p>
+                        <span className="flex shrink-0 items-center gap-4">
+                            <a href={askLink} target="_blank" rel="noopener noreferrer" className="text-white/70 underline-offset-4 hover:text-white hover:underline">
+                                Domande?
+                            </a>
+                            <a href={`/demo/${slug}/attiva`} className="rounded-full bg-white px-3.5 py-1 font-medium text-[#111] hover:bg-white/90">
+                                Attiva questo sito{priceCents ? ` · ${eur(priceCents)}` : ""} →
+                            </a>
+                        </span>
+                    </div>
                 </div>
-            </div>
+            )}
 
             {/* Nav */}
             <header className="sticky top-0 z-20 border-b border-black/5 bg-white/85 backdrop-blur">
@@ -358,7 +328,7 @@ export default async function DemoPage({ params }: { params: Params }) {
                     </p>
                     <p>
                         Sito realizzato da{" "}
-                        <a href={`${site.url}/it?ref=demo-${slug}`} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-black">
+                        <a href={`${site.url}/it?ref=${mode === "demo" ? "demo" : "site"}-${slug}`} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-black">
                             {site.owner}
                         </a>
                     </p>
