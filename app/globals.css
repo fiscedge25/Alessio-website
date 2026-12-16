@@ -11,10 +11,10 @@
   --surface: #f5f5f7;
   --ink: #1d1d1f;
   --ink-2: #1d1d1f;
-  --muted: #6e6e73;
+  --muted: #626268;
   --line: #d2d2d7;
-  --accent: #0071e3;
-  --accent-hover: #0077ed;
+  --accent: #0066cc;
+  --accent-hover: #005bb5;
   --status: #1d8127;
   --selection-bg: rgba(0, 113, 227, 0.18);
   --selection-fg: #1d1d1f;
@@ -52,7 +52,7 @@
   --surface: #161617;
   --ink: #f5f5f7;
   --ink-2: #e8e8ed;
-  --muted: #86868b;
+  --muted: #a7a7ad;
   --line: #2d2d2f;
   --accent: #0a84ff;
   --accent-hover: #409cff;
@@ -72,7 +72,6 @@
   --text-primary: var(--ink-2);
   --text-secondary: #d4d4d8;
   --text-muted: var(--muted);
-  --accent: var(--accent);
   --accent-2: var(--accent-hover);
   --accent-rgb: 10, 132, 255;
   --accent-dim: rgba(10, 132, 255, 0.12);
@@ -146,6 +145,14 @@ body {
   font-weight: 650;
 }
 
+.home-heading {
+  font-size: clamp(2rem, 4.5vw, 3.25rem);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  color: var(--ink);
+}
+
 .font-mono-meta {
   font-family: var(--font-mono), ui-monospace, monospace;
   letter-spacing: 0.08em;
@@ -184,7 +191,7 @@ body {
 }
 
 [data-theme="dark"] .btn-primary {
-  color: #fff;
+  color: #000;
 }
 
 .btn-secondary {
@@ -629,4 +636,9 @@ button:hover .arrow-shift {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* FAQ uses a custom +/× marker instead of the browser triangle. */
+.faq-item > summary::-webkit-details-marker {
+  display: none;
 }

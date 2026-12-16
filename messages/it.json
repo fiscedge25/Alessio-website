@@ -206,21 +206,20 @@
             "close": "Chiudi il menu",
             "prompts": "Prompt",
             "gifts": "Regali",
-            "start": "Inizia un progetto"
+            "start": "Inizia un progetto",
+            "aria": "Navigazione principale",
+            "services": "Servizi",
+            "explore": "Esplora",
+            "lab": "Lab",
+            "call": "Prenota una call",
+            "discovery": "Prima call gratuita"
         },
         "hero": {
             "aria": "Introduzione",
-            "status": "Disponibile per nuovi progetti",
-            "headlineLead": "Creo",
-            "word1": "MVP.",
-            "word2": "web app.",
-            "word3": "strumenti AI.",
-            "sub1": "Dall'idea al lancio in settimane. Una sola persona, nessun passaggio da agenzia.",
-            "ctaBuilding": "Guarda cosa ho costruito",
-            "linkedin": "Segui il percorso su LinkedIn",
-            "portraitCaption": "Io, in 0 e 1. Passaci sopra.",
-            "portraitCta": "Prendi il prompt",
-            "ctaStart": "Inizia il tuo progetto",
+            "role": "Founder e sviluppatore",
+            "headlineLead": "La tua idea.",
+            "headlineEnd": "Software che funziona.",
+            "sub1": "Sono Alessio, founder e sviluppatore. Realizzo gestionali su misura, MVP e automazioni AI per aziende e founder. Lavori direttamente con me, dalla definizione al lancio.",
             "proof": "Prima call gratuita · Preventivo fisso · Il codice è tuo"
         },
         "creed": {
@@ -243,8 +242,11 @@
         },
         "projects": {
             "eyebrow": "Lavori selezionati",
-            "title": "PROGETTI SELEZIONATI",
-            "intro": "Solo alcuni, curati — aziende, piattaforme ed esperimenti che ho davvero pubblicato. Non ogni repository, solo quelli che contano."
+            "title": "Progetti selezionati",
+            "intro": "Prodotti e piattaforme che ho contribuito a sviluppare.",
+            "archive": "Tutti i progetti",
+            "caseStudy": "Esplora il caso studio",
+            "caseStudyLabel": "Esplora il caso studio di {project}"
         },
         "lab": {
             "eyebrow": "Esperimenti",
@@ -331,12 +333,20 @@
             "thesis": "Tesi",
             "what": "Cos'è?",
             "problem": "Il problema",
-            "built": "Cosa ho costruito",
+            "built": "Il mio contributo",
             "learnings": "Cosa ho imparato",
             "live": "Prodotto live",
             "ctaTitle": "Hai in mente qualcosa di simile?",
             "ctaIntro": "Se stai cercando di costruire un prodotto, una piattaforma interna o un workflow AI, raccontamelo.",
-            "ctaLink": "Inizia una conversazione"
+            "ctaLink": "Inizia una conversazione",
+            "capabilities": "Dentro il prodotto",
+            "status": {
+                "LIVE": "Online",
+                "BUILDING": "In sviluppo",
+                "EXPERIMENT": "Esperimento",
+                "ARCHIVED": "Archiviato",
+                "active": "In evoluzione"
+            }
         },
         "notesPage": {
             "back": "Home",
@@ -501,49 +511,33 @@
             "consent": "Voglio ricevere subito la mia dedica e so che perdo il diritto di recesso. Tutte le vendite sono definitive, nessun rimborso (<terms>Termini di vendita</terms>).",
             "consentMissing": "Conferma la casella qui sopra per continuare."
         },
+        "freeCall": {
+            "meta": "20 min · Videochiamata · Lun–Ven",
+            "eyebrow": "Prima call gratuita · 20 minuti",
+            "title": "Parliamo del tuo progetto",
+            "intro": "Parleremo di cosa ti serve, di cosa includere in una prima versione e di come partire. Se ha senso sviluppare software su misura, ti mando un preventivo fisso per il lavoro concordato.",
+            "cta": "Prenota una call gratuita",
+            "request": "Richiedi una call gratuita"
+        },
         "services": {
-            "eyebrow": "Lavora con me",
-            "title": "Software per piccole imprese, senza il conto della software house.",
-            "intro": "Hai un'idea, un processo che ti ruba la settimana o uno strumento che vorresti esistesse. Lo trasformo in software funzionante: progettato, sviluppato e lanciato da una persona sola, con l'AI come team.",
+            "title": "Cosa posso sviluppare per te",
+            "intro": "Lavoro con aziende che hanno bisogno di software per le attività quotidiane e con founder pronti a lanciare una prima versione.",
             "mvp": {
                 "title": "MVP e beta",
-                "body": "Testa la tua idea con utenti veri prima di investire tanto. Una prima versione che funziona, non delle slide.",
-                "eg": "es. app prenotazioni, marketplace, SaaS"
+                "body": "Metti una prima versione funzionante in mano agli utenti e usa il loro feedback per decidere cosa sviluppare dopo."
             },
             "web": {
                 "title": "Siti e landing page",
-                "body": "Pagine veloci e moderne che spiegano cosa fai e trasformano i visitatori in richieste.",
-                "eg": "es. pagina di lancio, portfolio, shop"
+                "body": "Presenta la tua offerta e dai ai visitatori un modo chiaro per contattarti, prenotare o acquistare."
             },
             "tool": {
-                "title": "Gestionali su misura",
-                "body": "Software interno al posto di fogli Excel e cinque abbonamenti che non si parlano.",
-                "eg": "es. CRM, ordini, agenda"
+                "title": "Gestionali aziendali su misura",
+                "body": "Gestisci ordini, appuntamenti, dati dei clienti o approvazioni in un sistema costruito intorno al modo in cui lavora il tuo team."
             },
             "ai": {
-                "title": "Automazioni e agenti AI",
-                "body": "Lascia all'AI il lavoro ripetitivo: email, documenti, risposte ai clienti, inserimento dati.",
-                "eg": "es. follow-up lead, lettura documenti"
-            },
-            "vs": {
-                "agency": "Software house tipica",
-                "me": "Io + AI",
-                "team": "Chi lo sviluppa",
-                "teamAgency": "PM, designer, 3–5 sviluppatori, QA",
-                "teamMe": "Un solo builder che usa l'AI per design, codice e test",
-                "time": "Prima versione funzionante",
-                "timeAgency": "3–6 mesi",
-                "timeMe": "2–6 settimane",
-                "cost": "Costo",
-                "costAgency": "Preventivi a cinque cifre, spesso oltre 30.000 €",
-                "costMe": "Una frazione: spesso da 1/8 a 1/10",
-                "talk": "Con chi parli",
-                "talkAgency": "Un account manager",
-                "talkMe": "Con chi scrive il codice",
-                "note": "Range indicativi. Ogni progetto riceve un preventivo fisso dopo la prima call."
-            },
-            "cta": "Inizia il tuo progetto",
-            "ctaSub": "2 minuti, pochi tap. La prima call è gratuita."
+                "title": "Automazioni AI",
+                "body": "Riduci attività ripetitive come classificare documenti o preparare risposte, con una verifica umana dove serve."
+            }
         },
         "start": {
             "status": "Accetto nuovi progetti",
@@ -640,6 +634,57 @@
             "next3": "Ricevi un piano chiaro, le tempistiche e un preventivo fisso.",
             "book": "Non aspettare: prenota subito la call",
             "bookSub": "20 minuti, gratis. Scegli tu l'orario."
+        },
+        "home": {
+            "labels": {"projects": "Lavori selezionati", "services": "Servizi", "process": "Metodo", "faq": "FAQ"},
+            "process": {
+                "title": "Come lavoro",
+                "discover": {
+                    "title": "Raccontami cosa ti serve",
+                    "body": "Parliamo del tuo obiettivo, di chi userà il software e di come si svolge il lavoro oggi."
+                },
+                "scope": {
+                    "title": "Definiamo la prima versione",
+                    "body": "Concordiamo cosa includere, i tempi e un preventivo fisso per il progetto."
+                },
+                "build": {
+                    "title": "Sviluppo e rivediamo insieme",
+                    "body": "Sviluppo il software, ti mostro demo funzionanti e raccolgo il tuo feedback nelle tappe concordate."
+                },
+                "launch": {
+                    "title": "Lanciamo e consegno",
+                    "body": "Ti aiuto a pubblicare il prodotto e ti consegno codice, accessi e istruzioni. Concordiamo in anticipo l’eventuale assistenza."
+                }
+            },
+            "about": {
+                "role": "Founder e sviluppatore",
+                "body": "Lavoro da Roma, tra strategia di prodotto e sviluppo software. Con Fiscedge e la sua Academy ho imparato a portare un prodotto dalle prime decisioni al lancio e a farlo evolvere.",
+                "lab": "Visita il Lab",
+                "notes": "Leggi le mie note"
+            },
+            "faq": {
+                "title": "Domande frequenti",
+                "costs": {
+                    "title": "Quali costi ricorrenti devo aspettarmi?",
+                    "body": "Hosting, domini e servizi come le API AI possono avere costi ricorrenti o a consumo. Li indico nella proposta."
+                },
+                "maintenance": {
+                    "title": "Puoi occuparti della manutenzione dopo il lancio?",
+                    "body": "Sì. Se ti serve assistenza continuativa, concordiamo nella proposta attività, tempi di risposta e costi."
+                },
+                "changes": {
+                    "title": "E se volessi fare modifiche in seguito?",
+                    "body": "Valutiamo le modifiche insieme e concordiamo un preventivo e una tempistica a parte per il lavoro fuori dal perimetro iniziale."
+                },
+                "ownership": {
+                    "title": "A chi appartiene il codice?",
+                    "body": "Il codice sviluppato su misura per il progetto è tuo. Alla consegna ricevi il repository e gli accessi. I componenti di terze parti mantengono le proprie licenze."
+                },
+                "existing": {
+                    "title": "Puoi lavorare su un progetto esistente?",
+                    "body": "Sì. Esamino con te il codice e la configurazione di pubblicazione prima di proporti le modifiche e un preventivo."
+                }
+            }
         }
     }
 }

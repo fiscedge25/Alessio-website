@@ -1,19 +1,14 @@
 import { ArrowUpRight, Star } from "lucide-react";
 import { getCuratedRepos } from "@/lib/github";
 import { site } from "@/lib/site";
-import { SectionHeading } from "./primitives";
 import Reveal from "./Reveal";
 
 export default async function GitHubSection({
-    index,
-    eyebrow,
     title,
     intro,
     explore,
     updated,
 }: {
-    index: string;
-    eyebrow: string;
     title: string;
     intro: string;
     explore: string;
@@ -25,7 +20,8 @@ export default async function GitHubSection({
         <section aria-label={title} className="px-5 md:px-8 py-20 md:py-28">
             <div className="max-w-6xl mx-auto">
                 <Reveal>
-                    <SectionHeading index={index} eyebrow={eyebrow} title={title} intro={intro} />
+                    <h2 className="home-heading">{title}</h2>
+                    <p className="mb-8 mt-4 max-w-xl leading-relaxed text-[color:var(--muted)]">{intro}</p>
                 </Reveal>
 
                 <ul className="border-t rule">

@@ -34,6 +34,10 @@ export interface Project {
     /** "flagship" → Now Building + Selected Projects · "project" → Selected · "lab" → The Lab */
     placement: ("flagship" | "project" | "lab")[];
     type: ProjectType;
+    screenshot?: { src: string; alt: Localized };
+    contribution?: Localized;
+    capabilities?: Localized[];
+    activeDevelopment?: boolean;
     problem?: Localized;
     built?: Localized;
     learnings?: Localized;
@@ -45,6 +49,19 @@ export const projects: Project[] = [
     {
         title: "Fiscedge",
         slug: "fiscedge",
+        screenshot: {
+            src: "/projects/fiscedge-workspace.jpg",
+            alt: L("Fiscedge’s public company builder with the venture brief entry point", "Company builder pubblico di Fiscedge con accesso alla creazione del brief"),
+        },
+        contribution: L(
+            "I founded Fiscedge and built the guided workspace that turns early assumptions into a structured company brief.",
+            "Ho fondato Fiscedge e sviluppato lo spazio di lavoro guidato che trasforma le ipotesi iniziali in un brief aziendale."
+        ),
+        capabilities: [
+            L("AI-guided venture brief", "Brief aziendale guidato dall’AI"),
+            L("Validation steps tied to evidence", "Fasi di validazione legate alle evidenze"),
+            L("Financial model based on approved decisions", "Modello finanziario basato sulle decisioni approvate"),
+        ],
         description: L(
             "An AI-powered company builder helping founders move from an idea to structured validation, strategy, financial thinking and execution.",
             "Un company builder basato sull'AI che aiuta i founder a passare dall'idea a validazione strutturata, strategia, pensiero finanziario ed esecuzione."
@@ -54,7 +71,8 @@ export const projects: Project[] = [
             "Ai founder non mancano le idee — manca un modo strutturato per trasformare un'idea in un'azienda. Fiscedge è il mio tentativo di costruire quella struttura."
         ),
         category: L("Company builder · AI", "Company builder · AI"),
-        status: "BUILDING",
+        status: "LIVE",
+        activeDevelopment: true,
         year: "2025",
         tech: ["TypeScript", "Next.js", "Supabase", "LLM APIs", "AI Agents"],
         website: site.fiscedge.url,
@@ -77,6 +95,19 @@ export const projects: Project[] = [
     {
         title: "Fiscedge Academy",
         slug: "fiscedge-academy",
+        screenshot: {
+            src: "/projects/fiscedge-academy-platform.jpg",
+            alt: L("Fiscedge Academy’s public course entry points and faculty", "Punti di accesso ai corsi e docenti sul sito di Fiscedge Academy"),
+        },
+        contribution: L(
+            "I co-founded the Academy and helped build the learning experience around masterclasses and applied projects.",
+            "Ho cofondato l’Academy e contribuito a sviluppare il percorso di formazione intorno a masterclass e progetti applicati."
+        ),
+        capabilities: [
+            L("Free lessons to preview each course", "Lezioni gratuite per provare ogni corso"),
+            L("A sequenced AI Innovation Manager track", "Percorso AI Innovation Manager articolato in tappe"),
+            L("Applied projects with practitioners", "Progetti applicati con professionisti"),
+        ],
         description: L(
             "A practitioner-led learning platform built around focused masterclasses, applied projects and direct access to experts working in AI, product and leadership.",
             "Una piattaforma di apprendimento guidata da professionisti, costruita su masterclass focalizzate, progetti applicati e accesso diretto a esperti di AI, prodotto e leadership."
@@ -86,7 +117,8 @@ export const projects: Project[] = [
             "La maggior parte dei corsi online insegna teoria. Volevo un posto dove si impara costruendo, accanto a chi quel lavoro lo fa davvero."
         ),
         category: L("Education · Platform", "Formazione · Piattaforma"),
-        status: "BUILDING",
+        status: "LIVE",
+        activeDevelopment: true,
         year: "2025",
         tech: ["React", "Supabase", "Vercel"],
         website: site.fiscedge.academyUrl,
@@ -109,6 +141,19 @@ export const projects: Project[] = [
     {
         title: "Atlantos",
         slug: "atlantos",
+        screenshot: {
+            src: "/projects/atlantos-platform.jpg",
+            alt: L("Atlantos’ public export search and paths for buyers and sellers", "Ricerca export e percorsi per acquirenti e venditori sul sito Atlantos"),
+        },
+        contribution: L(
+            "I built the bilingual platform that brings UK trade and company data into a workflow for finding potential buyers.",
+            "Ho sviluppato la piattaforma bilingue che riunisce dati commerciali e societari britannici in un percorso per trovare potenziali acquirenti."
+        ),
+        capabilities: [
+            L("Trade signals from HMRC and the UK Trade Tariff", "Segnali commerciali da HMRC e UK Trade Tariff"),
+            L("Company context from Companies House", "Informazioni sulle imprese da Companies House"),
+            L("Requests for qualified introductions", "Richieste di presentazioni qualificate"),
+        ],
         description: L(
             "An export intelligence platform that helps Italian companies find UK importers and distributors using official trade and company data.",
             "Una piattaforma di export intelligence che aiuta le aziende italiane a trovare importatori e distributori nel Regno Unito attraverso dati commerciali e societari ufficiali."
@@ -334,6 +379,9 @@ export const flagshipProjects = projects.filter((p) =>
 );
 export const selectedProjects = projects.filter(
     (p) => p.placement.includes("project") || p.placement.includes("flagship")
+);
+export const homeProjects = ["atlantos", "fiscedge", "fiscedge-academy"].flatMap((slug) =>
+    selectedProjects.filter((project) => project.slug === slug)
 );
 export const labProjects = projects.filter((p) => p.placement.includes("lab"));
 

@@ -38,11 +38,11 @@ export async function generateMetadata({
     const isIt = locale === "it";
 
     const title = isIt
-        ? "Alessio Sabatino — Founder & AI Builder | BuiltWithSabba"
-        : "Alessio Sabatino — AI Builder, Founder & Developer | BuiltWithSabba";
+        ? "Alessio Sabatino — Founder e sviluppatore | BuiltWithSabba"
+        : "Alessio Sabatino — Founder & Developer | BuiltWithSabba";
     const description = isIt
-        ? "Sono Alessio Sabatino. Costruisco prodotti AI, piattaforme digitali ed esperimenti tra tecnologia e imprenditorialità. Segui cosa sto costruendo su BuiltWithSabba."
-        : "I'm Alessio Sabatino. I build AI products, digital platforms and experiments across technology and entrepreneurship. Follow what I'm building at BuiltWithSabba.";
+        ? "Sviluppo gestionali su misura per aziende, MVP, siti e automazioni AI. Dalla definizione del progetto al lancio, lavori direttamente con me."
+        : "I build custom internal software for companies, plus MVPs, websites and AI automations. Work directly with me from first scope to launch.";
 
     return {
         title,
@@ -94,7 +94,7 @@ export default async function LocaleLayout({
     return (
         <html
             lang={locale}
-            data-theme="light"
+            data-theme="dark"
             className={`${inter.variable} ${jetbrainsMono.variable}`}
             suppressHydrationWarning
         >
@@ -127,7 +127,7 @@ gtag('js',new Date());gtag('config','${site.ga4.id}');
                             "@context": "https://schema.org",
                             "@type": "Person",
                             name: site.owner,
-                            jobTitle: "AI Builder & Founder",
+                            jobTitle: "Founder & Developer",
                             url: site.url,
                             email: site.email,
                             address: {

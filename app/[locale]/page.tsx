@@ -1,153 +1,99 @@
-import { setRequestLocale } from "next-intl/server";
-import { useTranslations } from "next-intl";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowUpRight, Plus } from "lucide-react";
+import { setRequestLocale, getTranslations } from "next-intl/server";
 import Navbar from "@/components/hub/Navbar";
 import Hero from "@/components/hub/Hero";
 import Services from "@/components/hub/Services";
-import NowBuilding from "@/components/hub/NowBuilding";
+import FreeCall from "@/components/hub/FreeCall";
 import SelectedProjects from "@/components/hub/SelectedProjects";
-import Lab from "@/components/hub/Lab";
-import BuildLog from "@/components/hub/BuildLog";
-import IdeaBox from "@/components/hub/IdeaBox";
-import GitHubSection from "@/components/hub/GitHubSection";
-import Ecosystem from "@/components/hub/Ecosystem";
-import Interests, { StackRow } from "@/components/hub/Interests";
-import Creed from "@/components/hub/Creed";
-import About, { BuildTogether } from "@/components/hub/About";
-import OpenTo from "@/components/hub/OpenTo";
 import Footer from "@/components/hub/Footer";
+import { SectionLabel } from "@/components/hub/primitives";
+import { site } from "@/lib/site";
 import type { Locale } from "@/lib/hub";
 
-export default function Home({
-    params,
-}: {
-    params: Promise<{ locale: string }>;
-}) {
-    return <Hub params={params} />;
-}
+const steps = ["discover", "scope", "build", "launch"] as const;
+const questions = ["costs", "maintenance", "changes", "ownership", "existing"] as const;
 
-async function Hub({ params }: { params: Promise<{ locale: string }> }) {
-    const { locale } = (await params) as { locale: Locale };
+export default async function Home({ params }: { params: Promise<{ locale: Locale }> }) {
+    const { locale } = await params;
     setRequestLocale(locale);
-    return <Sections locale={locale} />;
-}
-
-function Sections({ locale }: { locale: Locale }) {
-    const t = useTranslations("hub");
-    const aboutParas: string[] = [
-        t("about.p1"),
-        t("about.p2"),
-        t("about.p3"),
-        t("about.p4"),
-    ];
-    const openTopics: string[] = [
-        t("open.t1"),
-        t("open.t2"),
-        t("open.t3"),
-        t("open.t4"),
-        t("open.t5"),
-        t("open.t6"),
-    ];
+    const t = await getTranslations("hub.home");
+    const l = await getTranslations("hub.home.labels");
 
     return (
         <>
             <Navbar />
             <main>
                 <Hero />
-                <Services locale={locale} index="01" />
-                <NowBuilding
-                    locale={locale}
-                    index="02"
-                    eyebrow={t("building.eyebrow")}
-                    title={t("building.title")}
-                    intro={t("building.intro")}
-                    explore={t("common.explore")}
-                    visit={t("common.visit")}
-                    viewAll={t("building.viewAll")}
-                />
-                <SelectedProjects
-                    locale={locale}
-                    index="03"
-                    eyebrow={t("projects.eyebrow")}
-                    title={t("projects.title")}
-                    intro={t("projects.intro")}
-                    view={t("common.view")}
-                />
-                <Lab
-                    locale={locale}
-                    index="04"
-                    eyebrow={t("lab.eyebrow")}
-                    title={t("lab.title")}
-                    intro={t("lab.intro")}
-                    line2={t("lab.line2")}
-                    view={t("common.view")}
-                />
-                <BuildLog
-                    locale={locale}
-                    index="05"
-                    eyebrow={t("notes.eyebrow")}
-                    title={t("notes.title")}
-                    intro={t("notes.intro")}
-                    viewAll={t("notes.viewAll")}
-                    discuss={t("notes.discuss")}
-                />
-                <IdeaBox locale={locale} />
-                <GitHubSection
-                    index="07"
-                    eyebrow={t("github.eyebrow")}
-                    title={t("github.title")}
-                    intro={t("github.intro")}
-                    explore={t("github.explore")}
-                    updated={t("github.updated")}
-                />
-                <Ecosystem
-                    index="08"
-                    eyebrow={t("ecosystem.eyebrow")}
-                    title={t("ecosystem.title")}
-                    intro={t("ecosystem.intro")}
-                    exploreFiscedge={t("ecosystem.exploreFiscedge")}
-                    exploreAcademy={t("ecosystem.exploreAcademy")}
-                />
-                <Interests
-                    locale={locale}
-                    index="09"
-                    eyebrow={t("interests.eyebrow")}
-                    title={t("interests.title")}
-                />
-                <StackRow title={t("stack.title")} />
-                <Creed
-                    eyebrow={t("creed.eyebrow")}
-                    line1={t("creed.line1")}
-                    line2={t("creed.line2")}
-                    role={t("creed.role")}
-                    alt={t("creed.alt")}
-                />
-                <About
-                    locale={locale}
-                    index="10"
-                    eyebrow={t("about.eyebrow")}
-                    title={t("about.title")}
-                    paragraphs={aboutParas}
-                    based={t("about.based")}
-                />
-                <BuildTogether
-                    locale={locale}
-                    title={t("together.title")}
-                    intro={t("together.intro")}
-                    detail={t("together.detail")}
-                    approach={t("together.approach")}
-                    cta={t("together.cta")}
-                />
-                <OpenTo
-                    locale={locale}
-                    index="11"
-                    eyebrow={t("open.eyebrow")}
-                    title={t("open.title")}
-                    intro={t("open.intro")}
-                    topics={openTopics}
-                    cta={t("open.cta")}
-                />
+                <SelectedProjects locale={locale} />
+                <Services />
+                <section id="process" aria-labelledby="process-title" className="scroll-mt-20 px-5 py-12 md:px-8 md:py-16">
+                    <div className="mx-auto max-w-6xl border-t rule pt-12 md:pt-16">
+                        <SectionLabel index="03">{l("process")}</SectionLabel>
+                        <h2 id="process-title" className="home-heading">{t("process.title")}</h2>
+                        <ol className="mt-7 grid gap-x-7 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+                            {steps.map((step, index) => (
+                                <li key={step} className="border-t rule pt-4">
+                                    <span className="font-mono-meta text-xs text-[color:var(--accent)]" aria-hidden="true">0{index + 1}</span>
+                                    <h3 className="mt-2 font-display text-xl text-[color:var(--ink)]">{t(`process.${step}.title`)}</h3>
+                                    <p className="mt-2 text-sm leading-relaxed text-[color:var(--muted)]">{t(`process.${step}.body`)}</p>
+                                </li>
+                            ))}
+                        </ol>
+                    </div>
+                </section>
+                <section id="about" aria-labelledby="about-title" className="scroll-mt-20 px-5 py-12 md:px-8 md:py-16">
+                    <div className="mx-auto grid max-w-6xl items-center gap-6 rounded-[var(--radius-card)] border rule bg-[color:var(--surface)] p-6 sm:grid-cols-[10rem_1fr] md:gap-9 md:p-9">
+                        <Image
+                            src="/images/profile.jpg"
+                            alt={site.owner}
+                            width={192}
+                            height={192}
+                            className="aspect-square w-28 rounded-2xl object-cover sm:w-40"
+                        />
+                        <div>
+                            <p className="mb-2 font-mono-meta text-xs uppercase text-[color:var(--muted)]">{t("about.role")}</p>
+                            <h2 id="about-title" className="home-heading">{site.owner}</h2>
+                            <p className="mt-3 max-w-2xl leading-relaxed text-[color:var(--muted)]">{t("about.body")}</p>
+                            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
+                                <a href={site.linkedin.url} className="u-link inline-flex items-center gap-1">
+                                    LinkedIn <ArrowUpRight size={14} aria-hidden="true" />
+                                </a>
+                                <Link href={`/${locale}/lab`} className="u-link">{t("about.lab")}</Link>
+                                <Link href={`/${locale}/notes`} className="u-link">{t("about.notes")}</Link>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <section id="contact" aria-labelledby="faq-title" className="scroll-mt-20 px-5 pb-16 pt-12 md:px-8 md:pb-24 md:pt-16">
+                    <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
+                        <div>
+                            <SectionLabel index="04">{l("faq")}</SectionLabel>
+                            <h2 id="faq-title" className="home-heading">{t("faq.title")}</h2>
+                            <div className="mt-6 border-t rule">
+                                {questions.map((question) => (
+                                    <details key={question} className="faq-item group border-b rule">
+                                        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-medium text-[color:var(--ink)]">
+                                            {t(`faq.${question}.title`)}
+                                            <Plus
+                                                size={16}
+                                                aria-hidden="true"
+                                                className="shrink-0 text-[color:var(--muted)] transition-transform duration-200 group-open:rotate-45"
+                                            />
+                                        </summary>
+                                        <p className="pb-4 text-sm leading-relaxed text-[color:var(--muted)]">
+                                            {t(`faq.${question}.body`)}
+                                        </p>
+                                    </details>
+                                ))}
+                            </div>
+                        </div>
+                        <FreeCall />
+                    </div>
+                </section>
             </main>
-            <Footer />
+            <Footer compact />
         </>
     );
 }

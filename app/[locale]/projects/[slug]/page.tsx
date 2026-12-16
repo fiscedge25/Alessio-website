@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
@@ -67,11 +68,9 @@ export default async function ProjectPage({
     if (!p) notFound();
 
     const blocks: { label: string; body?: string }[] = [
-        { label: t("thesis"), body: p.thesis?.[locale] },
-        { label: t("what"), body: p.longDescription?.[locale] ?? p.description[locale] },
+        { label: t("what"), body: p.longDescription?.[locale] ?? (p.thesis ? p.description[locale] : undefined) },
         { label: t("problem"), body: p.problem?.[locale] },
-        { label: t("built"), body: p.built?.[locale] },
-        { label: t("learnings"), body: p.learnings?.[locale] },
+        { label: t("built"), body: p.contribution?.[locale] ?? p.built?.[locale] },
     ].filter((b) => b.body);
 
     const jsonLd = {
@@ -96,7 +95,7 @@ export default async function ProjectPage({
                 <article className="max-w-3xl mx-auto">
                     <Reveal>
                         <Link
-                            href={`/${locale}#projects`}
+                            href={`/${locale}/projects`}
                             className="inline-flex items-center gap-1.5 font-mono-meta text-xs uppercase text-[color:var(--muted)] hover:text-[color:var(--ink)] transition-colors"
                         >
                             <ArrowLeft size={14} />
@@ -106,7 +105,7 @@ export default async function ProjectPage({
 
                     <Reveal className="mt-8">
                         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-                            <StatusBadge status={p.status} />
+                            <StatusBadge status={p.status} activeDevelopment={p.activeDevelopment} />
                             <span className="font-mono-meta text-[11px] uppercase text-[color:var(--muted)]">
                                 {p.year} · {p.category[locale]}
                             </span>
@@ -119,9 +118,6 @@ export default async function ProjectPage({
                         </h1>
                         <p className="mt-6 text-lg md:text-xl leading-relaxed text-[color:var(--ink-2)]">
                             {p.thesis?.[locale] ?? p.description[locale]}
-                        </p>
-                        <p className="mt-4 font-mono-meta text-[11px] uppercase text-[color:var(--muted)]">
-                            {p.tech.join(" · ")}
                         </p>
                         <div className="mt-7 flex flex-wrap gap-x-7 gap-y-3">
                             {p.website && (
@@ -149,7 +145,17 @@ export default async function ProjectPage({
                         </div>
                     </Reveal>
 
-                    <div className="mt-14 border-t rule">
+                    {p.screenshot && (
+                        <Image
+                            src={p.screenshot.src}
+                            alt={p.screenshot.alt[locale]}
+                            width={1440}
+                            height={900}
+                            sizes="(min-width: 768px) 768px, 100vw"
+                            className="mt-8 w-full rounded-2xl border rule"
+                        />
+                    )}
+                    <div className="mt-8 border-t rule">
                         {blocks.map((b) => (
                             <Reveal key={b.label}>
                                 <section className="border-b rule py-8">
@@ -162,6 +168,21 @@ export default async function ProjectPage({
                                 </section>
                             </Reveal>
                         ))}
+                        {p.capabilities && (
+                            <section className="border-b rule py-8">
+                                <h2 className="mb-3 font-mono-meta text-[11px] uppercase text-[color:var(--muted)]">{t("capabilities")}</h2>
+                                <ul className="list-disc space-y-2 pl-5 text-[color:var(--ink-2)]">
+                                    {p.capabilities.map((capability) => <li key={capability.en}>{capability[locale]}</li>)}
+                                </ul>
+                            </section>
+                        )}
+                        {p.learnings && (
+                            <section className="border-b rule py-8">
+                                <h2 className="mb-3 font-mono-meta text-[11px] uppercase text-[color:var(--muted)]">{t("learnings")}</h2>
+                                <p className="leading-relaxed text-[color:var(--ink-2)]">{p.learnings[locale]}</p>
+                            </section>
+                        )}
+                        <p className="mt-5 font-mono-meta text-[11px] uppercase text-[color:var(--muted)]">{p.tech.join(" · ")}</p>
                     </div>
 
                     {/* Contextual mini-CTA */}

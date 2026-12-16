@@ -1,106 +1,59 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import { selectedProjects, type Locale, type Project } from "@/lib/hub";
-import { StatusBadge, SectionHeading, TechTags } from "./primitives";
-import Reveal from "./Reveal";
+import { useTranslations } from "next-intl";
+import { ArrowRight } from "lucide-react";
+import { homeProjects, selectedProjects, type Locale } from "@/lib/hub";
+import { SectionLabel, StatusBadge } from "./primitives";
 
-function ProjectCard({
-    p,
-    locale,
-    view,
-}: {
-    p: Project;
-    locale: Locale;
-    view: string;
-}) {
-    return (
-        <article className="project-row group border-t rule py-8 md:py-10 px-2 md:px-4 -mx-2 md:-mx-4 rounded-sm grid gap-5 md:grid-cols-[1fr_auto] md:items-start">
-            <div>
-                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-                    <h3 className="font-display text-2xl md:text-[2rem] text-[color:var(--ink)] uppercase leading-none">
-                        <Link
-                            href={`/${locale}/projects/${p.slug}`}
-                            className="group-hover:underline underline-offset-8 decoration-1"
-                        >
-                            {p.title}
-                        </Link>
-                    </h3>
-                    <StatusBadge status={p.status} />
-                </div>
-                <p className="mt-1 font-mono-meta text-[11px] uppercase text-[color:var(--muted)]">
-                    {p.category[locale]} · {p.year}
-                </p>
-                <p className="mt-4 max-w-2xl leading-relaxed text-[color:var(--muted)]">
-                    {p.description[locale]}
-                </p>
-                <div className="mt-4">
-                    <TechTags items={p.tech} />
-                </div>
-                <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
-                    <Link
-                        href={`/${locale}/projects/${p.slug}`}
-                        className="u-link inline-flex items-center gap-1 text-sm font-medium text-[color:var(--ink)]"
-                    >
-                        {view}
-                        <ArrowUpRight size={15} className="arrow-shift" />
-                    </Link>
-                    {p.website && (
-                        <a
-                            href={p.website}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="u-link inline-flex items-center gap-1 text-sm text-[color:var(--muted)] hover:text-[color:var(--ink)] transition-colors"
-                        >
-                            Website
-                            <ArrowUpRight size={15} className="arrow-shift" />
-                        </a>
-                    )}
-                    {p.github && (
-                        <a
-                            href={p.github}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="u-link inline-flex items-center gap-1 text-sm text-[color:var(--muted)] hover:text-[color:var(--ink)] transition-colors"
-                        >
-                            GitHub
-                            <ArrowUpRight size={15} className="arrow-shift" />
-                        </a>
-                    )}
-                </div>
-            </div>
-        </article>
-    );
-}
+export default function SelectedProjects({ locale, archive = false }: { locale: Locale; archive?: boolean }) {
+    const t = useTranslations("hub.projects");
+    const l = useTranslations("hub.home.labels");
+    const Heading = archive ? "h1" : "h2";
+    const projects = archive ? selectedProjects : homeProjects;
 
-export default function SelectedProjects({
-    locale,
-    index,
-    eyebrow,
-    title,
-    intro,
-    view,
-}: {
-    locale: Locale;
-    index: string;
-    eyebrow: string;
-    title: string;
-    intro: string;
-    view: string;
-}) {
     return (
-        <section id="projects" aria-label={title} className="px-5 md:px-8 py-20 md:py-28 scroll-mt-16">
-            <div className="max-w-6xl mx-auto">
-                <Reveal>
-                    <SectionHeading index={index} eyebrow={eyebrow} title={title} intro={intro} />
-                </Reveal>
-                <div>
-                    {selectedProjects.map((p) => (
-                        <Reveal key={p.slug}>
-                            <ProjectCard p={p} locale={locale} view={view} />
-                        </Reveal>
+        <section id="projects" aria-labelledby="projects-title" className="scroll-mt-20 px-5 py-12 md:px-8 md:py-16">
+            <div className="mx-auto max-w-6xl">
+                {!archive && <SectionLabel index="01">{l("projects")}</SectionLabel>}
+                <Heading id="projects-title" className="home-heading">{t(archive ? "archive" : "title")}</Heading>
+                <div className="mt-7 grid gap-4 md:grid-cols-3">
+                    {projects.map((project) => (
+                        <article key={project.slug} className="card flex min-w-0 flex-col overflow-hidden">
+                            {project.screenshot && (
+                                <Image
+                                    src={project.screenshot.src}
+                                    alt={project.screenshot.alt[locale]}
+                                    width={1440}
+                                    height={900}
+                                    sizes="(min-width: 1152px) 372px, (min-width: 768px) 33vw, 100vw"
+                                    className="aspect-[8/5] w-full border-b rule object-cover"
+                                />
+                            )}
+                            <div className="flex flex-1 flex-col items-start p-5">
+                                <p className="font-mono-meta text-[11px] uppercase text-[color:var(--muted)]">{project.category[locale]}</p>
+                                <h3 className="mt-2 font-display text-2xl text-[color:var(--ink)]">{project.title}</h3>
+                                <p className="mt-2 text-sm leading-relaxed text-[color:var(--muted)]">{project.description[locale]}</p>
+                                <div className="mb-5 mt-4">
+                                    <StatusBadge status={project.status} activeDevelopment={project.activeDevelopment} />
+                                </div>
+                                <Link
+                                    href={`/${locale}/projects/${project.slug}`}
+                                    aria-label={t("caseStudyLabel", { project: project.title })}
+                                    className="u-link mt-auto inline-flex items-center gap-2 text-sm font-medium"
+                                >
+                                    {t("caseStudy")}
+                                    <ArrowRight size={15} aria-hidden="true" />
+                                </Link>
+                            </div>
+                        </article>
                     ))}
                 </div>
-                <div className="border-b rule" aria-hidden="true" />
+                {!archive && (
+                    <Link href={`/${locale}/projects`} className="u-link mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-medium">
+                        {t("archive")}
+                        <ArrowRight size={15} aria-hidden="true" />
+                    </Link>
+                )}
             </div>
         </section>
     );

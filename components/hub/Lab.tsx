@@ -1,21 +1,17 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { labProjects, type Locale } from "@/lib/hub";
-import { StatusBadge, SectionHeading } from "./primitives";
+import { StatusBadge } from "./primitives";
 import Reveal from "./Reveal";
 
 export default function Lab({
     locale,
-    index,
-    eyebrow,
     title,
     intro,
     line2,
     view,
 }: {
     locale: Locale;
-    index: string;
-    eyebrow: string;
     title: string;
     intro: string;
     line2: string;
@@ -24,14 +20,8 @@ export default function Lab({
     return (
         <section id="lab" aria-label={title} className="px-5 md:px-8 py-20 md:py-28 scroll-mt-16">
             <div className="max-w-6xl mx-auto">
-                <Reveal>
-                    <SectionHeading
-                        index={index}
-                        eyebrow={eyebrow}
-                        title={title}
-                        intro={`${intro} ${line2}`}
-                    />
-                </Reveal>
+                <h1 className="home-heading">{title}</h1>
+                <p className="mb-8 mt-4 max-w-xl leading-relaxed text-[color:var(--muted)]">{intro} {line2}</p>
 
                 <div className="grid gap-px border rule bg-[color:var(--line)] sm:grid-cols-2">
                     {labProjects.map((p) => (

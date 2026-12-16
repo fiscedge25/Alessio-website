@@ -206,22 +206,21 @@
             "close": "Close menu",
             "prompts": "Prompts",
             "gifts": "Gifts",
-            "start": "Start a project"
+            "start": "Start a project",
+            "aria": "Primary",
+            "services": "Services",
+            "explore": "Explore",
+            "lab": "Lab",
+            "call": "Book a free call",
+            "discovery": "Free discovery call"
         },
         "hero": {
             "aria": "Introduction",
-            "status": "Available for new projects",
-            "headlineLead": "I build",
-            "word1": "MVPs.",
-            "word2": "web apps.",
-            "word3": "AI tools.",
-            "sub1": "From idea to launch in weeks. One person, no agency layers.",
-            "ctaBuilding": "See what I've built",
-            "linkedin": "Follow the journey on LinkedIn",
-            "portraitCaption": "Me, in 0s and 1s. Hover it.",
-            "portraitCta": "Get the prompt",
-            "ctaStart": "Start your project",
-            "proof": "Free first call · Fixed quote · You own the code"
+            "role": "Founder & Developer",
+            "headlineLead": "Your idea.",
+            "headlineEnd": "Working software.",
+            "sub1": "I’m Alessio, founder and developer. I build custom management software, MVPs and AI automations for companies and founders. You work directly with me, from scope to launch.",
+            "proof": "Free discovery call · Fixed project quote · You own the code"
         },
         "creed": {
             "eyebrow": "Operating principle",
@@ -243,8 +242,11 @@
         },
         "projects": {
             "eyebrow": "Selected work",
-            "title": "SELECTED PROJECTS",
-            "intro": "A curated few — companies, platforms and experiments I actually shipped. Not every repo, just the ones that matter."
+            "title": "Selected projects",
+            "intro": "Products and platforms I’ve helped bring to life.",
+            "archive": "All projects",
+            "caseStudy": "Explore the case study",
+            "caseStudyLabel": "Explore the {project} case study"
         },
         "lab": {
             "eyebrow": "Experiments",
@@ -331,12 +333,20 @@
             "thesis": "Thesis",
             "what": "What is it?",
             "problem": "The problem",
-            "built": "What I built",
+            "built": "My contribution",
             "learnings": "What I learned",
             "live": "Live product",
             "ctaTitle": "Have something similar in mind?",
             "ctaIntro": "If you're trying to build a product, internal platform or AI workflow, tell me about it.",
-            "ctaLink": "Start a conversation"
+            "ctaLink": "Start a conversation",
+            "capabilities": "Inside the product",
+            "status": {
+                "LIVE": "Live",
+                "BUILDING": "In development",
+                "EXPERIMENT": "Experiment",
+                "ARCHIVED": "Archived",
+                "active": "In active development"
+            }
         },
         "notesPage": {
             "back": "Home",
@@ -501,49 +511,33 @@
             "consent": "I want my dedication delivered immediately and understand that I lose my right of withdrawal. All sales are final, no refunds (<terms>Terms of Sale</terms>).",
             "consentMissing": "Please confirm the box above to continue."
         },
+        "freeCall": {
+            "meta": "20 min · Video call · Mon–Fri",
+            "eyebrow": "Free discovery call · 20 minutes",
+            "title": "Let’s talk about your project",
+            "intro": "We’ll discuss what you need, what a first version might include and the next step. If custom software makes sense, I’ll follow up with a fixed quote for the agreed scope.",
+            "cta": "Book a free call",
+            "request": "Request a free call"
+        },
         "services": {
-            "eyebrow": "Work with me",
-            "title": "Software for small businesses, without the software-house bill.",
-            "intro": "You have an idea, a process eating your week, or a tool you wish existed. I turn it into working software — designed, built and shipped by one person, with AI as my team.",
+            "title": "What I can build for you",
+            "intro": "I work with companies that need software for their day-to-day operations and founders ready to launch a first version.",
             "mvp": {
-                "title": "MVP & beta",
-                "body": "Test your idea with real users before spending big. A working first version, not a slide deck.",
-                "eg": "e.g. booking app, marketplace, SaaS beta"
+                "title": "MVPs & betas",
+                "body": "Get a working first version into users’ hands and decide what to build next based on their feedback."
             },
             "web": {
                 "title": "Websites & landing pages",
-                "body": "Fast, modern pages that explain what you do and turn visitors into requests.",
-                "eg": "e.g. launch page, portfolio, shop"
+                "body": "Explain what you offer and give visitors a clear way to enquire, book or buy."
             },
             "tool": {
-                "title": "Internal tools",
-                "body": "Custom management software instead of spreadsheets and five subscriptions that don't talk.",
-                "eg": "e.g. CRM, orders, scheduling"
+                "title": "Internal business software",
+                "body": "Get a custom system for managing orders, schedules, customer data or approvals around the way your team works."
             },
             "ai": {
-                "title": "AI automations & agents",
-                "body": "Let AI handle the repetitive work: emails, documents, customer replies, data entry.",
-                "eg": "e.g. lead follow-up, document reader"
-            },
-            "vs": {
-                "agency": "Typical software house",
-                "me": "Me + AI",
-                "team": "Who builds it",
-                "teamAgency": "PM, designer, 3–5 developers, QA",
-                "teamMe": "One builder using AI for design, code and tests",
-                "time": "First working version",
-                "timeAgency": "3–6 months",
-                "timeMe": "2–6 weeks",
-                "cost": "Cost",
-                "costAgency": "Five-figure quotes, often €30k+",
-                "costMe": "A fraction — often 1/8 to 1/10 of that",
-                "talk": "Who you talk to",
-                "talkAgency": "An account manager",
-                "talkMe": "The person writing the code",
-                "note": "Indicative ranges. Every project gets a fixed quote after the first call."
-            },
-            "cta": "Start your project",
-            "ctaSub": "2 minutes, a few taps. The first call is free."
+                "title": "AI automations",
+                "body": "Reduce repetitive work such as classifying documents or drafting follow-ups, with human review where it matters."
+            }
         },
         "start": {
             "status": "Taking new projects",
@@ -640,6 +634,57 @@
             "next3": "You get a clear plan, a timeline and a fixed quote.",
             "book": "Skip the wait — book the call now",
             "bookSub": "20 minutes, free. Pick the time that suits you."
+        },
+        "home": {
+            "labels": {"projects": "Selected work", "services": "Services", "process": "Process", "faq": "FAQ"},
+            "process": {
+                "title": "How I work",
+                "discover": {
+                    "title": "Tell me what you need",
+                    "body": "We discuss your goal, who will use the software and how the work gets done today."
+                },
+                "scope": {
+                    "title": "Define the first version",
+                    "body": "We agree on what’s included, the timeline and a fixed project quote."
+                },
+                "build": {
+                    "title": "Build and review",
+                    "body": "I develop the software, share working demos and gather your feedback at agreed milestones."
+                },
+                "launch": {
+                    "title": "Launch and hand over",
+                    "body": "I help publish the product and hand over source code, access and guidance. We agree on any ongoing support up front."
+                }
+            },
+            "about": {
+                "role": "Founder & Developer",
+                "body": "I’m based in Rome and work across product strategy and software development. Building Fiscedge and its Academy has taught me how to take a product from the first decisions through launch and ongoing improvements.",
+                "lab": "Visit the Lab",
+                "notes": "Read my build notes"
+            },
+            "faq": {
+                "title": "Frequently asked questions",
+                "costs": {
+                    "title": "What ongoing costs should I expect?",
+                    "body": "Hosting, domains and services such as AI APIs can have recurring or usage-based charges. I’ll list the expected costs in the proposal."
+                },
+                "maintenance": {
+                    "title": "Can you maintain the software after launch?",
+                    "body": "Yes. If you need ongoing support, we’ll agree on the scope, response times and cost in the proposal."
+                },
+                "changes": {
+                    "title": "What if I want changes later?",
+                    "body": "We’ll review the changes together and agree on a separate quote and timeline for work outside the original scope."
+                },
+                "ownership": {
+                    "title": "Who owns the code?",
+                    "body": "You own the custom code delivered for your project and receive the repository and access at handover. Third-party components retain their own licences."
+                },
+                "existing": {
+                    "title": "Can you work on an existing project?",
+                    "body": "Yes. I’ll review the codebase and deployment setup with you before proposing the changes and a quote."
+                }
+            }
         }
     }
 }

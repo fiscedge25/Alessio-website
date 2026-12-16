@@ -106,9 +106,6 @@ export default function IdeaBox({ locale }: { locale: Locale }) {
             <div className="max-w-6xl mx-auto grid gap-12 md:grid-cols-2 md:gap-16">
                 <Reveal>
                     <div>
-                        <p className="font-mono-meta text-[11px] uppercase text-[color:var(--muted)] mb-4">
-                            06 — {t("eyebrow")}
-                        </p>
                         <h2
                             className="font-display text-[color:var(--ink)]"
                             style={{ fontSize: "clamp(1.8rem, 4vw, 2.8rem)", lineHeight: 1.05 }}

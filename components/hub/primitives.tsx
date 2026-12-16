@@ -1,12 +1,7 @@
 // ─── Shared hub primitives ─────────────────────────────────────────────────
+import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import type { ProjectStatus } from "@/lib/hub";
-
-export const STATUS_STYLE: Record<ProjectStatus, string> = {
-    LIVE: "LIVE",
-    BUILDING: "BUILDING",
-    EXPERIMENT: "EXPERIMENT",
-    ARCHIVED: "ARCHIVED",
-};
 
 // Tone maps to the badge variants in globals.css. Only LIVE and BUILDING
 // carry colour — everything else stays monochrome on purpose.
@@ -17,7 +12,8 @@ const BADGE_TONE: Record<ProjectStatus, string> = {
     ARCHIVED: "",
 };
 
-export function StatusBadge({ status }: { status: ProjectStatus }) {
+export function StatusBadge({ status, activeDevelopment }: { status: ProjectStatus; activeDevelopment?: boolean }) {
+    const t = useTranslations("hub.project.status");
     const pulsing = status === "BUILDING" || status === "LIVE";
     return (
         <span className={`badge ${BADGE_TONE[status]}`}>
@@ -29,7 +25,7 @@ export function StatusBadge({ status }: { status: ProjectStatus }) {
                 }
                 aria-hidden="true"
             />
-            {STATUS_STYLE[status]}
+            {t(status)}{activeDevelopment && ` · ${t("active")}`}
         </span>
     );
 }
@@ -78,5 +74,17 @@ export function SectionHeading({
                 </p>
             )}
         </div>
+    );
+}
+
+// Mono label above a home section heading: "01 — Services". Gives the page a
+// quiet, technical rhythm without adding decoration.
+export function SectionLabel({ index, children }: { index: string; children: ReactNode }) {
+    return (
+        <p className="mb-4 flex items-center gap-3 font-mono-meta text-[11px] uppercase text-[color:var(--muted)]">
+            <span className="text-[color:var(--accent)]">{index}</span>
+            <span aria-hidden="true" className="h-px w-8 bg-[color:var(--line)]" />
+            {children}
+        </p>
     );
 }
